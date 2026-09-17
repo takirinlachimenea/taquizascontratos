@@ -274,9 +274,12 @@ body {
           <svg class="w-5 h-5 text-slate-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
           <span class="pointer-events-none">Generador / Editor</span>
         </a>
-        <a class="nav-link" data-view="sync" onclick="App.navigate('sync')">
-          <svg class="w-5 h-5 text-slate-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
-          <span class="pointer-events-none">Nube & Sincronización</span>
+        <a class="nav-link flex items-center justify-between" data-view="sync" onclick="App.navigate('sync')">
+          <div class="flex items-center gap-2 pointer-events-none">
+            <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+            <span>Nube & Sincronización</span>
+          </div>
+          <span class="text-[10px] bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-md font-bold shrink-0">🔒</span>
         </a>
       </nav>
     </div>
@@ -596,8 +599,8 @@ body {
               </h3>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="text-xs font-bold text-slate-700 block mb-1">Folio (Automático / Editable)</label>
-                  <input type="text" id="input-folio" class="w-full text-sm font-black p-2 border border-slate-300 rounded-xl bg-red-50/30 text-red-700 focus:ring-2 focus:ring-red-500">
+                  <label class="text-xs font-bold text-slate-700 block mb-1">Folio (Automático 🔒)</label>
+                  <input type="text" id="input-folio" readonly class="w-full text-sm font-black p-2 border border-slate-300 rounded-xl bg-slate-100 text-red-700 cursor-not-allowed select-none" title="El folio se genera y protege automáticamente">
                 </div>
                 <div>
                   <label class="text-xs font-bold text-slate-700 block mb-1">Fecha de Elaboración</label>
@@ -774,9 +777,17 @@ body {
          VIEW: FIREBASE REALTIME CLOUD SYNC & BACKUP
     ======================================== -->
     <section id="view-sync" class="p-4 md:p-8 space-y-6 hidden">
-      <div>
-        <h2 class="text-2xl font-black text-slate-900">Sincronización en Tiempo Real con Firebase</h2>
-        <p class="text-xs text-slate-500">Conecta tu base de datos gratuita de Google Firebase para que tus contratos se actualicen en vivo en tu celular y computadora en menos de 1 segundo.</p>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+            <span>Sincronización en Tiempo Real</span>
+            <span class="text-xs bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full font-bold">🔓 Desbloqueado</span>
+          </h2>
+          <p class="text-xs text-slate-500">Conecta tu base de datos gratuita de Google Firebase para que tus contratos se actualicen en vivo en tu celular y computadora.</p>
+        </div>
+        <button type="button" onclick="App.lockSyncArea()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer self-start sm:self-auto transition-colors" title="Bloquear esta sección">
+          <span>🔒 Bloquear Sección</span>
+        </button>
       </div>
 
       <!-- Firebase Connect Card -->
@@ -874,6 +885,35 @@ body {
 
   <div id="quick-anticipo-modal" class="modal-overlay fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl" id="quick-anticipo-modal-content">
+    </div>
+  </div>
+
+  <!-- Modal: Password Protection for Cloud Sync (Lira2710) -->
+  <div id="sync-password-modal" class="modal-overlay fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center space-y-4">
+      <div class="w-14 h-14 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center text-2xl mx-auto shadow-inner">
+        🔒
+      </div>
+      <div>
+        <h3 class="font-black text-slate-900 text-lg">Acceso Protegido</h3>
+        <p class="text-xs text-slate-500 mt-1">Ingresa la contraseña para acceder a la configuración de <strong>Nube y Sincronización</strong>.</p>
+      </div>
+      <form onsubmit="event.preventDefault(); App.verifySyncPassword();" class="space-y-3 pt-1">
+        <div>
+          <input type="password" id="input-sync-password" required placeholder="Contraseña..." class="w-full text-center text-base tracking-widest font-mono p-3 border-2 border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all outline-hidden">
+        </div>
+        <div id="sync-password-error" class="hidden text-xs text-red-600 font-bold bg-red-50 p-2 rounded-lg border border-red-200">
+          ❌ Contraseña incorrecta. Acceso restringido.
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button type="button" onclick="App.cancelSyncPassword()" class="py-2.5 px-4 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-xs font-black shadow-md hover:shadow-lg transition-all cursor-pointer">
+            Desbloquear 🔓
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2360,6 +2400,7 @@ const App = {
   autoSaveInterval: null,
   isDirty: false,
   lastAutoSavedTime: null,
+  isSyncUnlocked: false,
 
   async init() {
     this.setupEventListeners();
@@ -2407,6 +2448,12 @@ const App = {
   },
 
   navigate(viewId) {
+    // Password protection for Firebase Cloud Sync
+    if (viewId === 'sync' && !this.isSyncUnlocked) {
+      this.promptSyncPassword();
+      return;
+    }
+
     this.currentView = viewId;
 
     // Hide all view sections
@@ -2948,11 +2995,12 @@ const App = {
         <div class="flex-1 min-w-[120px]">
           <input type="date" value="${ant.date || ''}" onchange="App.onAnticipoFieldChange(${index}, 'date', this.value)" class="w-full text-xs p-1.5 border border-slate-300 rounded-lg bg-white">
         </div>
-        <div class="w-28">
+        <div class="w-36">
           <select onchange="App.onAnticipoFieldChange(${index}, 'type', this.value)" class="w-full text-xs p-1.5 border border-slate-300 rounded-lg bg-white">
             <option value="Efectivo" ${ant.type === 'Efectivo' ? 'selected' : ''}>Efectivo</option>
             <option value="Transferencia" ${ant.type === 'Transferencia' ? 'selected' : ''}>Transferencia</option>
-            <option value="Tarjeta" ${ant.type === 'Tarjeta' ? 'selected' : ''}>Tarjeta</option>
+            <option value="Tarjeta de Débito" ${(ant.type === 'Tarjeta de Débito' || ant.type === 'Tarjeta') ? 'selected' : ''}>Tarjeta de Débito</option>
+            <option value="Tarjeta de Crédito" ${ant.type === 'Tarjeta de Crédito' ? 'selected' : ''}>Tarjeta de Crédito</option>
           </select>
         </div>
         <div class="w-28">
@@ -3284,7 +3332,8 @@ const App = {
             <select id="quick-ant-type" class="w-full p-2 border border-slate-300 rounded-xl bg-white">
               <option value="Efectivo">Efectivo</option>
               <option value="Transferencia" selected>Transferencia</option>
-              <option value="Tarjeta">Tarjeta</option>
+              <option value="Tarjeta de Débito">Tarjeta de Débito</option>
+              <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
             </select>
           </div>
         </div>
@@ -3375,6 +3424,59 @@ const App = {
     const encoded = encodeURIComponent(message);
     const waUrl = phone ? `https://wa.me/52${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
     window.open(waUrl, '_blank');
+  },
+
+  promptSyncPassword() {
+    const modal = document.getElementById('sync-password-modal');
+    const input = document.getElementById('input-sync-password');
+    const error = document.getElementById('sync-password-error');
+
+    if (error) error.classList.add('hidden');
+    if (input) input.value = '';
+
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    setTimeout(() => {
+      if (input) input.focus();
+    }, 150);
+  },
+
+  verifySyncPassword() {
+    const input = document.getElementById('input-sync-password');
+    const error = document.getElementById('sync-password-error');
+    const password = input ? input.value : '';
+
+    if (password === 'Lira2710') {
+      this.isSyncUnlocked = true;
+      if (error) error.classList.add('hidden');
+      this.closeModal('sync-password-modal');
+      this.showToast('✓ Acceso concedido a Nube y Sincronización', 'success');
+      this.navigate('sync');
+    } else {
+      if (error) error.classList.remove('hidden');
+      this.showToast('❌ Contraseña incorrecta. Acceso restringido.', 'error');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+    }
+  },
+
+  cancelSyncPassword() {
+    const input = document.getElementById('input-sync-password');
+    const error = document.getElementById('sync-password-error');
+    if (input) input.value = '';
+    if (error) error.classList.add('hidden');
+    this.closeModal('sync-password-modal');
+  },
+
+  lockSyncArea() {
+    this.isSyncUnlocked = false;
+    this.navigate('dashboard');
+    this.showToast('🔒 Área de Nube y Sincronización bloqueada', 'info');
   },
 
   closeModal(modalId) {

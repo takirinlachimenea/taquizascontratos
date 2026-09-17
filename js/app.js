@@ -12,6 +12,7 @@ const App = {
   autoSaveInterval: null,
   isDirty: false,
   lastAutoSavedTime: null,
+  isSyncUnlocked: false,
 
   async init() {
     this.setupEventListeners();
@@ -59,6 +60,12 @@ const App = {
   },
 
   navigate(viewId) {
+    // Password protection for Firebase Cloud Sync
+    if (viewId === 'sync' && !this.isSyncUnlocked) {
+      this.promptSyncPassword();
+      return;
+    }
+
     this.currentView = viewId;
 
     // Hide all view sections
@@ -600,11 +607,12 @@ const App = {
         <div class="flex-1 min-w-[120px]">
           <input type="date" value="${ant.date || ''}" onchange="App.onAnticipoFieldChange(${index}, 'date', this.value)" class="w-full text-xs p-1.5 border border-slate-300 rounded-lg bg-white">
         </div>
-        <div class="w-28">
+        <div class="w-36">
           <select onchange="App.onAnticipoFieldChange(${index}, 'type', this.value)" class="w-full text-xs p-1.5 border border-slate-300 rounded-lg bg-white">
             <option value="Efectivo" ${ant.type === 'Efectivo' ? 'selected' : ''}>Efectivo</option>
             <option value="Transferencia" ${ant.type === 'Transferencia' ? 'selected' : ''}>Transferencia</option>
-            <option value="Tarjeta" ${ant.type === 'Tarjeta' ? 'selected' : ''}>Tarjeta</option>
+            <option value="Tarjeta de Débito" ${(ant.type === 'Tarjeta de Débito' || ant.type === 'Tarjeta') ? 'selected' : ''}>Tarjeta de Débito</option>
+            <option value="Tarjeta de Crédito" ${ant.type === 'Tarjeta de Crédito' ? 'selected' : ''}>Tarjeta de Crédito</option>
           </select>
         </div>
         <div class="w-28">
@@ -936,7 +944,8 @@ const App = {
             <select id="quick-ant-type" class="w-full p-2 border border-slate-300 rounded-xl bg-white">
               <option value="Efectivo">Efectivo</option>
               <option value="Transferencia" selected>Transferencia</option>
-              <option value="Tarjeta">Tarjeta</option>
+              <option value="Tarjeta de Débito">Tarjeta de Débito</option>
+              <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
             </select>
           </div>
         </div>
@@ -1027,6 +1036,59 @@ const App = {
     const encoded = encodeURIComponent(message);
     const waUrl = phone ? `https://wa.me/52${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
     window.open(waUrl, '_blank');
+  },
+
+  promptSyncPassword() {
+    const modal = document.getElementById('sync-password-modal');
+    const input = document.getElementById('input-sync-password');
+    const error = document.getElementById('sync-password-error');
+
+    if (error) error.classList.add('hidden');
+    if (input) input.value = '';
+
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    setTimeout(() => {
+      if (input) input.focus();
+    }, 150);
+  },
+
+  verifySyncPassword() {
+    const input = document.getElementById('input-sync-password');
+    const error = document.getElementById('sync-password-error');
+    const password = input ? input.value : '';
+
+    if (password === 'Lira2710') {
+      this.isSyncUnlocked = true;
+      if (error) error.classList.add('hidden');
+      this.closeModal('sync-password-modal');
+      this.showToast('✓ Acceso concedido a Nube y Sincronización', 'success');
+      this.navigate('sync');
+    } else {
+      if (error) error.classList.remove('hidden');
+      this.showToast('❌ Contraseña incorrecta. Acceso restringido.', 'error');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+    }
+  },
+
+  cancelSyncPassword() {
+    const input = document.getElementById('input-sync-password');
+    const error = document.getElementById('sync-password-error');
+    if (input) input.value = '';
+    if (error) error.classList.add('hidden');
+    this.closeModal('sync-password-modal');
+  },
+
+  lockSyncArea() {
+    this.isSyncUnlocked = false;
+    this.navigate('dashboard');
+    this.showToast('🔒 Área de Nube y Sincronización bloqueada', 'info');
   },
 
   closeModal(modalId) {
