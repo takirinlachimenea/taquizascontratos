@@ -1046,14 +1046,19 @@ const StorageManager = {
         if (!silent && typeof App !== 'undefined' && App.showToast) {
           App.showToast(`¡Conectado a Firebase! (${merged.length} contratos sincronizados)`, 'success');
         }
+      } else if (res.status === 401 || res.status === 403) {
+        throw new Error('Reglas de Firebase expiradas (Permiso denegado). Entra a Firebase Console > Realtime Database > Reglas y cambia a ".read": true, ".write": true');
+      } else if (res.status === 404) {
+        throw new Error('Base de datos no encontrada (404). Verifica tu URL de Firebase Realtime Database.');
       } else {
-        throw new Error(`Firebase respondió código ${res.status}`);
+        throw new Error(`Firebase respondió error código ${res.status}`);
       }
     } catch (err) {
       console.warn('Error al sincronizar con Firebase:', err);
-      this.updateStatusPill('error');
+      this.lastError = err.message;
+      this.updateStatusPill('error', err.message);
       if (!silent && typeof App !== 'undefined' && App.showToast) {
-        App.showToast('No se pudo conectar a Firebase: ' + err.message, 'warning');
+        App.showToast(err.message, 'warning');
       }
     }
   },
@@ -1182,22 +1187,26 @@ const StorageManager = {
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
   },
 
-  updateStatusPill(status) {
+  updateStatusPill(status, details = '') {
     const el = document.getElementById('navbar-sync-indicator');
     const textEl = document.getElementById('navbar-sync-text');
     if (!el) return;
 
     if (status === 'connected') {
       el.className = 'w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-all cursor-pointer';
+      el.title = 'Firebase conectado en tiempo real. Sincronización activa.';
       if (textEl) textEl.textContent = '🟢 Firebase: En Vivo';
     } else if (status === 'syncing') {
       el.className = 'w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200 animate-pulse cursor-pointer';
+      el.title = 'Sincronizando contratos con la nube...';
       if (textEl) textEl.textContent = 'Sincronizando...';
     } else if (status === 'error') {
       el.className = 'w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-all cursor-pointer';
+      el.title = details || 'Error al conectar con Firebase. Haz clic para revisar URL o Reglas de seguridad.';
       if (textEl) textEl.textContent = '🟡 Firebase: Reconectando';
     } else {
       el.className = 'w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-all cursor-pointer';
+      el.title = 'Haz clic para conectar tu base de datos Firebase gratuita.';
       if (textEl) textEl.textContent = '⚙️ Configurar Firebase';
     }
   },
