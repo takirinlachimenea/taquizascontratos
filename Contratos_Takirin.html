@@ -437,15 +437,25 @@ body {
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
         </div>
 
-        <div class="flex items-center gap-2 w-full md:w-auto">
-          <label class="text-xs font-bold text-slate-500 shrink-0">Filtrar:</label>
-          <select id="filter-contracts-status" class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-red-500">
-            <option value="all">Todos los Contratos</option>
-            <option value="partial">Con Saldo Pendiente</option>
-            <option value="paid">Liquidados al 100%</option>
-            <option value="pending">Sin Anticipo</option>
-            <option value="cancelled">Cancelados</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+            <label for="sort-contracts-folio" class="text-xs font-bold text-slate-500 shrink-0">Ordenar:</label>
+            <select id="sort-contracts-folio" class="text-xs font-bold border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-red-500 cursor-pointer">
+              <option value="desc">Folio: Descendente ↓</option>
+              <option value="asc">Folio: Ascendente ↑</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+            <label for="filter-contracts-status" class="text-xs font-bold text-slate-500 shrink-0">Filtrar:</label>
+            <select id="filter-contracts-status" class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-red-500 cursor-pointer">
+              <option value="all">Todos los Contratos</option>
+              <option value="partial">Con Saldo Pendiente</option>
+              <option value="paid">Liquidados al 100%</option>
+              <option value="pending">Sin Anticipo</option>
+              <option value="cancelled">Cancelados</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -454,7 +464,12 @@ body {
           <table class="w-full text-left">
             <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
               <tr>
-                <th class="py-3 px-4">Folio</th>
+                <th class="py-3 px-4 cursor-pointer hover:bg-slate-100 hover:text-slate-800 transition-colors select-none" onclick="App.toggleFolioSort()" title="Haz clic para ordenar por Folio Ascendente o Descendente">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Folio</span>
+                    <span id="folio-sort-icon" class="text-red-600 font-black">↓</span>
+                  </div>
+                </th>
                 <th class="py-3 px-4">Cliente</th>
                 <th class="py-3 px-4">Fecha Evento</th>
                 <th class="py-3 px-4 text-right">Total</th>
@@ -2404,6 +2419,7 @@ const App = {
   currentView: 'dashboard',
   editingContract: null,
   activeFilter: 'all',
+  folioSortOrder: 'desc',
   searchQuery: '',
   autoSaveTimer: null,
   autoSaveInterval: null,
@@ -2445,6 +2461,16 @@ const App = {
     if (statusFilter) {
       statusFilter.addEventListener('change', (e) => {
         this.activeFilter = e.target.value;
+        this.renderContractsTable();
+      });
+    }
+
+    // Folio sort order
+    const folioSort = document.getElementById('sort-contracts-folio');
+    if (folioSort) {
+      folioSort.addEventListener('change', (e) => {
+        this.folioSortOrder = e.target.value === 'asc' ? 'asc' : 'desc';
+        this.updateFolioSortUI();
         this.renderContractsTable();
       });
     }
@@ -2614,9 +2640,28 @@ const App = {
     }
   },
 
+  toggleFolioSort() {
+    this.folioSortOrder = this.folioSortOrder === 'desc' ? 'asc' : 'desc';
+    this.updateFolioSortUI();
+    this.renderContractsTable();
+  },
+
+  updateFolioSortUI() {
+    const selectEl = document.getElementById('sort-contracts-folio');
+    if (selectEl) {
+      selectEl.value = this.folioSortOrder;
+    }
+    const iconEl = document.getElementById('folio-sort-icon');
+    if (iconEl) {
+      iconEl.textContent = this.folioSortOrder === 'asc' ? '↑' : '↓';
+    }
+  },
+
   renderContractsTable() {
     const tableBody = document.getElementById('contracts-table-body');
     if (!tableBody) return;
+
+    this.updateFolioSortUI();
 
     let contracts = StorageManager.getContracts() || [];
 
@@ -2637,9 +2682,19 @@ const App = {
     }
 
     contracts.sort((a, b) => {
-      const dateA = a.event ? a.event.date : a.contractDate;
-      const dateB = b.event ? b.event.date : b.contractDate;
-      return (dateB || '').localeCompare(dateA || '');
+      const strA = String(a.folio || '').trim();
+      const strB = String(b.folio || '').trim();
+      const numA = parseInt(strA.replace(/\D/g, ''), 10);
+      const numB = parseInt(strB.replace(/\D/g, ''), 10);
+
+      let cmp = 0;
+      if (!isNaN(numA) && !isNaN(numB) && numA !== numB) {
+        cmp = numA - numB;
+      } else {
+        cmp = strA.localeCompare(strB, undefined, { numeric: true, sensitivity: 'base' });
+      }
+
+      return this.folioSortOrder === 'asc' ? cmp : -cmp;
     });
 
     if (contracts.length === 0) {

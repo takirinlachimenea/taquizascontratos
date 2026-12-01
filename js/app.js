@@ -7,6 +7,7 @@ const App = {
   currentView: 'dashboard',
   editingContract: null,
   activeFilter: 'all',
+  folioSortOrder: 'desc',
   searchQuery: '',
   autoSaveTimer: null,
   autoSaveInterval: null,
@@ -48,6 +49,16 @@ const App = {
     if (statusFilter) {
       statusFilter.addEventListener('change', (e) => {
         this.activeFilter = e.target.value;
+        this.renderContractsTable();
+      });
+    }
+
+    // Folio sort order
+    const folioSort = document.getElementById('sort-contracts-folio');
+    if (folioSort) {
+      folioSort.addEventListener('change', (e) => {
+        this.folioSortOrder = e.target.value === 'asc' ? 'asc' : 'desc';
+        this.updateFolioSortUI();
         this.renderContractsTable();
       });
     }
@@ -217,9 +228,28 @@ const App = {
     }
   },
 
+  toggleFolioSort() {
+    this.folioSortOrder = this.folioSortOrder === 'desc' ? 'asc' : 'desc';
+    this.updateFolioSortUI();
+    this.renderContractsTable();
+  },
+
+  updateFolioSortUI() {
+    const selectEl = document.getElementById('sort-contracts-folio');
+    if (selectEl) {
+      selectEl.value = this.folioSortOrder;
+    }
+    const iconEl = document.getElementById('folio-sort-icon');
+    if (iconEl) {
+      iconEl.textContent = this.folioSortOrder === 'asc' ? '↑' : '↓';
+    }
+  },
+
   renderContractsTable() {
     const tableBody = document.getElementById('contracts-table-body');
     if (!tableBody) return;
+
+    this.updateFolioSortUI();
 
     let contracts = StorageManager.getContracts() || [];
 
@@ -240,9 +270,19 @@ const App = {
     }
 
     contracts.sort((a, b) => {
-      const dateA = a.event ? a.event.date : a.contractDate;
-      const dateB = b.event ? b.event.date : b.contractDate;
-      return (dateB || '').localeCompare(dateA || '');
+      const strA = String(a.folio || '').trim();
+      const strB = String(b.folio || '').trim();
+      const numA = parseInt(strA.replace(/\D/g, ''), 10);
+      const numB = parseInt(strB.replace(/\D/g, ''), 10);
+
+      let cmp = 0;
+      if (!isNaN(numA) && !isNaN(numB) && numA !== numB) {
+        cmp = numA - numB;
+      } else {
+        cmp = strA.localeCompare(strB, undefined, { numeric: true, sensitivity: 'base' });
+      }
+
+      return this.folioSortOrder === 'asc' ? cmp : -cmp;
     });
 
     if (contracts.length === 0) {
