@@ -294,7 +294,11 @@ const StorageManager = {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `takirin_contratos_respaldo_${new Date().toISOString().split('T')[0]}.json`;
+    const now = new Date();
+    const localDateStr = (typeof ContractModel !== 'undefined' && ContractModel.getLocalDateString)
+      ? ContractModel.getLocalDateString(now)
+      : `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    a.download = `takirin_contratos_respaldo_${localDateStr}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

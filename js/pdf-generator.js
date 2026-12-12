@@ -144,7 +144,7 @@ const PDFGenerator = {
           <tbody>
             <!-- Row 1: Event description, complements bullets, and package amount -->
             <tr style="height:115px;">
-              <td style="border:1px solid #000000; padding:5px 8px; font-family:Arial, Helvetica, sans-serif; font-size:10.5px; font-weight:bold; vertical-align:top; line-height:1.35;">
+              <td style="border:1px solid #000000; padding:5px 8px; font-family:Arial, Helvetica, sans-serif; font-size:10.5px; font-weight:bold; text-align:center; vertical-align:middle; line-height:1.35;">
                 ${((contract.event && contract.event.type) || '').replace(/\n/g, '<br>')}
               </td>
               <td style="border:1px solid #000000; padding:5px 8px; font-family:Arial, Helvetica, sans-serif; font-size:10px; font-style:italic; color:#4b5563; text-align:center; vertical-align:top; line-height:1.35;">

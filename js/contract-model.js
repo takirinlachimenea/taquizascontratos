@@ -23,9 +23,16 @@ const ContractModel = {
 • Plato desechable
 • 2 horas de servicio`,
 
+  getLocalDateString(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  },
+
   createEmptyContract(nextFolio = '0001') {
     const today = new Date();
-    const dateStr = today.toISOString().split('T')[0];
+    const dateStr = this.getLocalDateString(today);
     const settings = (typeof StorageManager !== 'undefined' && StorageManager.getSettings) ? StorageManager.getSettings() : {};
 
     return {

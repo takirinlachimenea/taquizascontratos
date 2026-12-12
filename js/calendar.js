@@ -110,7 +110,7 @@ const CalendarManager = {
       `;
     }
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = ContractModel.getLocalDateString();
 
     // Current month days
     for (let day = 1; day <= daysInMonth; day++) {
@@ -271,7 +271,7 @@ const CalendarManager = {
     const sidebarEl = document.getElementById('upcoming-events-sidebar');
     if (!sidebarEl) return;
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = ContractModel.getLocalDateString();
     const upcoming = contracts
       .filter(c => c.event && c.event.date && c.event.date >= todayStr && c.status !== 'cancelled')
       .sort((a, b) => a.event.date.localeCompare(b.event.date))

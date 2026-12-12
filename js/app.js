@@ -126,7 +126,7 @@ const App = {
       const now = new Date();
       const currentYear = now.getFullYear();
       const currentMonth = now.getMonth();
-      const todayStr = now.toISOString().split('T')[0];
+      const todayStr = ContractModel.getLocalDateString(now);
 
       let eventosEsteMes = 0;
       let ingresosTotales = 0;
@@ -570,7 +570,7 @@ const App = {
     copy.folio = nextFolio;
     copy.createdAt = new Date().toISOString();
     copy.updatedAt = new Date().toISOString();
-    copy.contractDate = new Date().toISOString().split('T')[0];
+    copy.contractDate = ContractModel.getLocalDateString();
     copy.payments.anticipos = [];
     copy.payments.totalAnticipos = 0;
     copy.payments.remainingBalance = copy.payments.total;
@@ -669,7 +669,7 @@ const App = {
     if (!this.editingContract.payments) this.editingContract.payments = {};
     if (!this.editingContract.payments.anticipos) this.editingContract.payments.anticipos = [];
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = ContractModel.getLocalDateString();
     this.editingContract.payments.anticipos.push({
       id: 'ant-' + Date.now(),
       date: todayStr,
@@ -951,7 +951,7 @@ const App = {
     const content = document.getElementById('quick-anticipo-modal-content');
     if (!modal || !content) return;
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = ContractModel.getLocalDateString();
     const saldoActual = contract.payments ? contract.payments.remainingBalance : 0;
 
     content.innerHTML = `
