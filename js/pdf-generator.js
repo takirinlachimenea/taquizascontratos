@@ -240,15 +240,6 @@ const PDFGenerator = {
 
               <!-- Totals Table -->
               <table style="width:100%; border-collapse:collapse; border:1.5px solid #000000; font-family:Arial, Helvetica, sans-serif;">
-                <!-- SALDO RESTANTE ROW -->
-                <tr style="height:20px;">
-                  <td style="background-color:#f5a623; color:#000000; font-family:Arial, Helvetica, sans-serif; font-size:10px; font-weight:bold; padding:2px 6px; border:1px solid #000000; width:50%;">
-                    SALDO RESTANTE:
-                  </td>
-                  <td style="background-color:#ffffff; color:#000000; font-family:Arial, Helvetica, sans-serif; font-size:11px; font-weight:bold; text-align:right; padding:2px 8px; border:1px solid #000000; width:50%;">
-                    ${ContractModel.formatCurrency(remainingBalance)}
-                  </td>
-                </tr>
                 <!-- SUBTOTAL ROW -->
                 <tr style="height:19px;">
                   <td style="background-color:#000000; color:#ffffff; font-family:Arial, Helvetica, sans-serif; font-size:9.5px; font-weight:bold; padding:2px 6px; border:1px solid #000000; width:50%;">
@@ -274,6 +265,15 @@ const PDFGenerator = {
                   </td>
                   <td style="background-color:#ffffff; color:#000000; font-family:Arial, Helvetica, sans-serif; font-size:11px; font-weight:bold; text-align:right; padding:2px 8px; border:1px solid #000000; width:50%;">
                     ${ContractModel.formatCurrency(total)}
+                  </td>
+                </tr>
+                <!-- SALDO RESTANTE ROW -->
+                <tr style="height:20px;">
+                  <td style="background-color:#f5a623; color:#000000; font-family:Arial, Helvetica, sans-serif; font-size:10px; font-weight:bold; padding:2px 6px; border:1px solid #000000; width:50%;">
+                    SALDO RESTANTE:
+                  </td>
+                  <td style="background-color:#ffffff; color:#000000; font-family:Arial, Helvetica, sans-serif; font-size:11px; font-weight:bold; text-align:right; padding:2px 8px; border:1px solid #000000; width:50%;">
+                    ${ContractModel.formatCurrency(remainingBalance)}
                   </td>
                 </tr>
               </table>
