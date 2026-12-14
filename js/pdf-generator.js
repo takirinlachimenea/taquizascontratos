@@ -61,7 +61,7 @@ const PDFGenerator = {
     const remainingBalance = contract.payments ? contract.payments.remainingBalance : 0;
 
     return `
-      <div class="contract-paper" id="printable-contract-sheet" style="box-sizing:border-box; width:100%; max-width:760px; margin:0 auto; background:#ffffff; color:#000000; font-family:Arial, Helvetica, sans-serif; padding:14px 22px; border:1px solid #cbd5e1;">
+      <div class="contract-paper" id="printable-contract-sheet" style="box-sizing:border-box; width:100%; max-width:760px; min-height:1000px; display:flex; flex-direction:column; margin:0 auto; background:#ffffff; color:#000000; font-family:Arial, Helvetica, sans-serif; padding:14px 22px 10px 22px; border:1px solid #cbd5e1;">
         
         <!-- 1. HEADER SECTION -->
         <table style="width:100%; border-collapse:collapse; margin-bottom:5px; font-family:Arial, Helvetica, sans-serif;">
@@ -287,68 +287,71 @@ const PDFGenerator = {
           <div style="font-size:9.5px; font-weight:bold; line-height:1.3;">• Cancelación con más de 15 días de anticipación: 5% del monto total. &nbsp;&nbsp;&nbsp;&nbsp; • Cancelación con 10 días o menos de anticipación: 10% del monto total.</div>
         </div>
 
-        <!-- 6. SIGNATURE LINES (ESPACIO AMPLIO PARA FIRMAR Y LLENAR) -->
-        <table style="width:100%; border-collapse:collapse; margin-top:26px; margin-bottom:12px; font-family:Arial, Helvetica, sans-serif;">
-          <tr>
-            <!-- Elaboró Column -->
-            <td style="width:50%; text-align:center; vertical-align:bottom; padding:0 35px;">
-              <div style="min-height:48px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding-bottom:4px;">
-                <span style="font-size:10.5px; font-weight:bold; color:#000000;">${contract.elaboratedBy || ''}</span>
-              </div>
-              <div style="border-top:1.5px solid #000000; margin-bottom:4px; width:100%;"></div>
-              <div style="font-family:Arial, Helvetica, sans-serif; font-size:11px; font-weight:bold; color:#000000;">Elaboró</div>
-            </td>
+        <!-- BOTTOM SECTION PINNED TO PAGE MARGIN: FIRMAS + PERSONAL ASIGNADO + REDES SOCIALES -->
+        <div class="contract-bottom-section" style="margin-top:auto; padding-top:16px;">
+          <!-- 6. SIGNATURE LINES (ESPACIO AMPLIO PARA FIRMAR Y LLENAR) -->
+          <table style="width:100%; border-collapse:collapse; margin-top:10px; margin-bottom:14px; font-family:Arial, Helvetica, sans-serif;">
+            <tr>
+              <!-- Elaboró Column -->
+              <td style="width:50%; text-align:center; vertical-align:bottom; padding:0 35px;">
+                <div style="min-height:48px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding-bottom:4px;">
+                  <span style="font-size:10.5px; font-weight:bold; color:#000000;">${contract.elaboratedBy || ''}</span>
+                </div>
+                <div style="border-top:1.5px solid #000000; margin-bottom:4px; width:100%;"></div>
+                <div style="font-family:Arial, Helvetica, sans-serif; font-size:11px; font-weight:bold; color:#000000;">Elaboró</div>
+              </td>
 
-            <!-- Cliente Column -->
-            <td style="width:50%; text-align:center; vertical-align:bottom; padding:0 35px;">
-              <div style="min-height:48px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding-bottom:4px;">
-                <span style="font-size:10.5px; font-weight:bold; color:#000000;">${(contract.client && contract.client.name) || ''}</span>
-              </div>
-              <div style="border-top:1.5px solid #000000; margin-bottom:4px; width:100%;"></div>
-              <div style="font-family:Arial, Helvetica, sans-serif; font-size:11px; font-weight:bold; color:#000000;">Cliente</div>
-            </td>
-          </tr>
-        </table>
+              <!-- Cliente Column -->
+              <td style="width:50%; text-align:center; vertical-align:bottom; padding:0 35px;">
+                <div style="min-height:48px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding-bottom:4px;">
+                  <span style="font-size:10.5px; font-weight:bold; color:#000000;">${(contract.client && contract.client.name) || ''}</span>
+                </div>
+                <div style="border-top:1.5px solid #000000; margin-bottom:4px; width:100%;"></div>
+                <div style="font-family:Arial, Helvetica, sans-serif; font-size:11px; font-weight:bold; color:#000000;">Cliente</div>
+              </td>
+            </tr>
+          </table>
 
-        <!-- 7. PERSONAL ASIGNADO -->
-        <table style="width:100%; border-collapse:collapse; border:1.5px solid #000000; margin-bottom:5px; height:24px; font-family:Arial, Helvetica, sans-serif;">
-          <tr>
-            <td style="background-color:#000000; color:#ffffff; font-family:Arial, Helvetica, sans-serif; font-size:10px; font-weight:bold; padding:2px 8px; width:135px; letter-spacing:0.5px;">
-              PERSONAL ASIGNADO:
-            </td>
-            <td style="padding:2px 8px; font-family:Arial, Helvetica, sans-serif; font-size:10.5px; font-weight:bold; color:#000000;">
-              ${(contract.event && contract.event.assignedStaff) || ''}
-            </td>
-          </tr>
-        </table>
+          <!-- 7. PERSONAL ASIGNADO -->
+          <table style="width:100%; border-collapse:collapse; border:1.5px solid #000000; margin-bottom:5px; height:24px; font-family:Arial, Helvetica, sans-serif;">
+            <tr>
+              <td style="background-color:#000000; color:#ffffff; font-family:Arial, Helvetica, sans-serif; font-size:10px; font-weight:bold; padding:2px 8px; width:135px; letter-spacing:0.5px;">
+                PERSONAL ASIGNADO:
+              </td>
+              <td style="padding:2px 8px; font-family:Arial, Helvetica, sans-serif; font-size:10.5px; font-weight:bold; color:#000000;">
+                ${(contract.event && contract.event.assignedStaff) || ''}
+              </td>
+            </tr>
+          </table>
 
-        <!-- 8. FOOTER WITH SOCIAL MEDIA -->
-        <table style="width:100%; border-collapse:collapse; margin-top:4px; border-top:1px solid #000000; padding-top:2px; font-family:Arial, Helvetica, sans-serif;">
-          <tr>
-            <td style="text-align:left; vertical-align:middle;">
-              <div style="display:flex; align-items:center; gap:16px; font-family:Arial, Helvetica, sans-serif; font-size:10px; font-weight:bold; color:#000000;">
-                <!-- Facebook -->
-                <span style="display:inline-flex; align-items:center; gap:4px;">
-                  <svg style="width:13px; height:13px; vertical-align:middle; display:inline-block;" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#000000"/><path d="M15.5 12h-2.5v8h-3v-8h-2v-2.5h2v-2c0-2.2 1.3-3.5 3.5-3.5h2v2.5h-1.5c-1 0-1 .5-1 1v2h2.5l-.5 2.5z" fill="#ffffff"/></svg>
-                  Takirin La Chimenea
-                </span>
-                <!-- Instagram -->
-                <span style="display:inline-flex; align-items:center; gap:4px;">
-                  <svg style="width:13px; height:13px; vertical-align:middle; display:inline-block;" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#000000"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#ffffff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#ffffff" stroke-width="1.8"/><circle cx="16" cy="8" r="0.9" fill="#ffffff"/></svg>
-                  @takirinlachimenea
-                </span>
-                <!-- TikTok -->
-                <span style="display:inline-flex; align-items:center; gap:4px;">
-                  <svg style="width:13px; height:13px; vertical-align:middle; display:inline-block;" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#000000"/><path d="M16.6 8.2c-.9-.4-1.5-1.2-1.6-2.2h-2.2v10.5c0 1.2-1 2.2-2.2 2.2s-2.2-1-2.2-2.2 1-2.2 2.2-2.2c.3 0 .5.1.7.2v-2.3c-.2 0-.5-.1-.7-.1-2.5 0-4.5 2-4.5 4.5s2 4.5 4.5 4.5 4.5-2 4.5-4.5v-5.6c1.1.8 2.4 1.2 3.8 1.2V9.5c-.8 0-1.6-.5-2.3-1.3z" fill="#ffffff"/></svg>
-                  takirinlachimenea
-                </span>
-              </div>
-            </td>
-            <td style="text-align:right; font-family:Arial, Helvetica, sans-serif; font-size:10.5px; font-weight:bold; color:#000000; letter-spacing:0.5px;">
-              ${settings.docCode || 'FOP-01'}
-            </td>
-          </tr>
-        </table>
+          <!-- 8. FOOTER WITH SOCIAL MEDIA -->
+          <table style="width:100%; border-collapse:collapse; margin-top:4px; border-top:1px solid #000000; padding-top:2px; font-family:Arial, Helvetica, sans-serif;">
+            <tr>
+              <td style="text-align:left; vertical-align:middle;">
+                <div style="display:flex; align-items:center; gap:16px; font-family:Arial, Helvetica, sans-serif; font-size:10px; font-weight:bold; color:#000000;">
+                  <!-- Facebook -->
+                  <span style="display:inline-flex; align-items:center; gap:4px;">
+                    <svg style="width:13px; height:13px; vertical-align:middle; display:inline-block;" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#000000"/><path d="M15.5 12h-2.5v8h-3v-8h-2v-2.5h2v-2c0-2.2 1.3-3.5 3.5-3.5h2v2.5h-1.5c-1 0-1 .5-1 1v2h2.5l-.5 2.5z" fill="#ffffff"/></svg>
+                    Takirin La Chimenea
+                  </span>
+                  <!-- Instagram -->
+                  <span style="display:inline-flex; align-items:center; gap:4px;">
+                    <svg style="width:13px; height:13px; vertical-align:middle; display:inline-block;" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#000000"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#ffffff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#ffffff" stroke-width="1.8"/><circle cx="16" cy="8" r="0.9" fill="#ffffff"/></svg>
+                    @takirinlachimenea
+                  </span>
+                  <!-- TikTok -->
+                  <span style="display:inline-flex; align-items:center; gap:4px;">
+                    <svg style="width:13px; height:13px; vertical-align:middle; display:inline-block;" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#000000"/><path d="M16.6 8.2c-.9-.4-1.5-1.2-1.6-2.2h-2.2v10.5c0 1.2-1 2.2-2.2 2.2s-2.2-1-2.2-2.2 1-2.2 2.2-2.2c.3 0 .5.1.7.2v-2.3c-.2 0-.5-.1-.7-.1-2.5 0-4.5 2-4.5 4.5s2 4.5 4.5 4.5 4.5-2 4.5-4.5v-5.6c1.1.8 2.4 1.2 3.8 1.2V9.5c-.8 0-1.6-.5-2.3-1.3z" fill="#ffffff"/></svg>
+                    takirinlachimenea
+                  </span>
+                </div>
+              </td>
+              <td style="text-align:right; font-family:Arial, Helvetica, sans-serif; font-size:10.5px; font-weight:bold; color:#000000; letter-spacing:0.5px;">
+                ${settings.docCode || 'FOP-01'}
+              </td>
+            </tr>
+          </table>
+        </div>
 
       </div>
     `;
@@ -379,15 +382,21 @@ const PDFGenerator = {
     printMount.innerHTML = this.renderContractHTML(contract);
     printMount.classList.remove('hidden');
 
-    const sheet = document.getElementById('printable-contract-sheet');
+    const sheet = printMount.querySelector('.contract-paper');
     const clientNameClean = (contract.client && contract.client.name ? contract.client.name : 'Cliente').replace(/[^a-zA-Z0-9]/g, '_');
 
-    if (typeof html2pdf !== 'undefined') {
+    if (typeof html2pdf !== 'undefined' && sheet) {
+      // Garantizar proporción exacta tamaño Carta (760px x 1000px) incluso en móvil
+      sheet.style.width = '760px';
+      sheet.style.maxWidth = '760px';
+      sheet.style.minHeight = '1000px';
+      sheet.style.border = 'none';
+
       const opt = {
         margin: [4, 6, 4, 6],
         filename: `Contrato_Taquiza_${contract.folio || '0000'}_${clientNameClean}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+        html2canvas: { scale: 2, useCORS: true, letterRendering: true, windowWidth: 800 },
         jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
       };
 
@@ -402,6 +411,8 @@ const PDFGenerator = {
       } catch (err) {
         console.error('html2pdf error:', err);
         window.print();
+      } finally {
+        printMount.classList.add('hidden');
       }
     } else {
       window.print();

@@ -92,8 +92,11 @@ body {
   background: #ffffff;
   width: 100%;
   max-width: 760px;
+  min-height: 1000px;
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
-  padding: 16px 22px;
+  padding: 16px 22px 10px 22px;
   margin: 0 auto;
   box-sizing: border-box;
   position: relative;
@@ -157,12 +160,15 @@ body {
   }
 
   .contract-paper {
+    display: flex !important;
+    flex-direction: column !important;
     box-shadow: none !important;
     margin: 0 auto !important;
     padding: 4mm 6mm 2mm 6mm !important;
     max-width: 100% !important;
     width: 100% !important;
-    height: 100% !important;
+    height: 270mm !important;
+    min-height: 270mm !important;
     max-height: 270mm !important;
     border: none !important;
     page-break-after: avoid !important;
