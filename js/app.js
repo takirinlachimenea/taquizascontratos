@@ -14,6 +14,8 @@ const App = {
   isDirty: false,
   lastAutoSavedTime: null,
   isSyncUnlocked: false,
+  isStatsUnlocked: false,
+  pendingProtectedView: null,
 
   async init() {
     this.setupEventListeners();
@@ -71,9 +73,13 @@ const App = {
   },
 
   navigate(viewId) {
-    // Password protection for Firebase Cloud Sync
+    // Password protection for Cloud Sync & Statistics
     if (viewId === 'sync' && !this.isSyncUnlocked) {
-      this.promptSyncPassword();
+      this.promptProtectedPassword('sync');
+      return;
+    }
+    if (viewId === 'stats' && !this.isStatsUnlocked) {
+      this.promptProtectedPassword('stats');
       return;
     }
 
@@ -100,7 +106,7 @@ const App = {
     });
 
     // Refresh view specific contents
-    if (viewId === 'dashboard') {
+    if (viewId === 'dashboard' || viewId === 'stats') {
       this.renderStats();
     } else if (viewId === 'contracts') {
       this.renderContractsTable();
@@ -133,14 +139,44 @@ const App = {
       let anticiposCobrados = 0;
       let saldoPorCobrar = 0;
 
+      const statusCounts = { paid: 0, partial: 0, pending: 0, cancelled: 0 };
+      const paymentMethods = {
+        'Efectivo': 0,
+        'Transferencia': 0,
+        'Tarjeta de Débito': 0,
+        'Tarjeta de Crédito': 0
+      };
+
       contracts.forEach(c => {
         if (!c.payments) return;
-        const isCancelled = c.payments.status === 'cancelled';
+        const status = c.payments.status || 'pending';
+        const isCancelled = status === 'cancelled';
+
+        if (isCancelled) {
+          statusCounts.cancelled++;
+        } else if (status === 'paid') {
+          statusCounts.paid++;
+        } else if ((c.payments.totalAnticipos || 0) > 0) {
+          statusCounts.partial++;
+        } else {
+          statusCounts.pending++;
+        }
 
         if (!isCancelled) {
           ingresosTotales += (c.payments.total || 0);
           anticiposCobrados += (c.payments.totalAnticipos || 0);
           saldoPorCobrar += (c.payments.remainingBalance || 0);
+
+          if (Array.isArray(c.payments.anticipos)) {
+            c.payments.anticipos.forEach(ant => {
+              const amt = parseFloat(ant.amount) || 0;
+              if (amt > 0) {
+                const method = ant.type === 'Tarjeta' ? 'Tarjeta de Débito' : (ant.type || 'Efectivo');
+                if (paymentMethods[method] === undefined) paymentMethods[method] = 0;
+                paymentMethods[method] += amt;
+              }
+            });
+          }
         }
 
         if (c.event && c.event.date && !isCancelled) {
@@ -166,6 +202,53 @@ const App = {
       if (elIngresos) elIngresos.textContent = ContractModel.formatCurrency(ingresosTotales, false);
       if (elAnticipos) elAnticipos.textContent = ContractModel.formatCurrency(anticiposCobrados, false);
       if (elSaldo) elSaldo.textContent = ContractModel.formatCurrency(saldoPorCobrar, false);
+
+      // Collection percentage bar
+      const pct = ingresosTotales > 0 ? Math.min(100, Math.round((anticiposCobrados / ingresosTotales) * 100)) : 0;
+      const elPct = document.getElementById('stat-cobranza-pct');
+      const elBar = document.getElementById('stat-cobranza-bar');
+      if (elPct) elPct.textContent = `${pct}% cobrado`;
+      if (elBar) elBar.style.width = `${pct}%`;
+
+      // Status breakdown in Estadísticas view
+      const statusBreakdownEl = document.getElementById('stats-status-breakdown');
+      if (statusBreakdownEl) {
+        statusBreakdownEl.innerHTML = `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <span class="font-bold text-emerald-800">✓ Liquidados al 100%</span>
+            <span class="font-black text-emerald-900 text-sm">${statusCounts.paid}</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
+            <span class="font-bold text-amber-800">⏳ Con Anticipo / Saldo Pendiente</span>
+            <span class="font-black text-amber-900 text-sm">${statusCounts.partial}</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-red-50/70 border border-red-200">
+            <span class="font-bold text-red-800">⚠️ Sin Anticipo</span>
+            <span class="font-black text-red-900 text-sm">${statusCounts.pending}</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100 border border-slate-200">
+            <span class="font-bold text-slate-600">🚫 Cancelados</span>
+            <span class="font-black text-slate-700 text-sm">${statusCounts.cancelled}</span>
+          </div>
+        `;
+      }
+
+      // Payment methods breakdown in Estadísticas view
+      const paymentMethodsEl = document.getElementById('stats-payment-methods');
+      if (paymentMethodsEl) {
+        const icons = {
+          'Efectivo': '💵',
+          'Transferencia': '🏦',
+          'Tarjeta de Débito': '💳',
+          'Tarjeta de Crédito': '💳'
+        };
+        paymentMethodsEl.innerHTML = Object.entries(paymentMethods).map(([method, amount]) => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-slate-700">${icons[method] || '💰'} ${method}</span>
+            <span class="font-black text-slate-900 text-sm">${ContractModel.formatCurrency(amount, false)}</span>
+          </div>
+        `).join('');
+      }
 
       const recentTable = document.getElementById('dashboard-recent-table');
       if (recentTable) {
@@ -1079,9 +1162,23 @@ const App = {
   },
 
   promptSyncPassword() {
+    this.promptProtectedPassword('sync');
+  },
+
+  promptProtectedPassword(targetView = 'sync') {
+    this.pendingProtectedView = targetView;
     const modal = document.getElementById('sync-password-modal');
     const input = document.getElementById('input-sync-password');
     const error = document.getElementById('sync-password-error');
+    const desc = document.getElementById('sync-password-desc');
+
+    if (desc) {
+      if (targetView === 'stats') {
+        desc.innerHTML = 'Ingresa la contraseña para acceder a la sección de <strong>Estadísticas</strong>.';
+      } else {
+        desc.innerHTML = 'Ingresa la contraseña para acceder a la configuración de <strong>Nube y Sincronización</strong>.';
+      }
+    }
 
     if (error) error.classList.add('hidden');
     if (input) input.value = '';
@@ -1100,13 +1197,20 @@ const App = {
     const input = document.getElementById('input-sync-password');
     const error = document.getElementById('sync-password-error');
     const password = input ? input.value : '';
+    const targetView = this.pendingProtectedView || 'sync';
 
     if (password === 'Lira2710') {
-      this.isSyncUnlocked = true;
+      if (targetView === 'stats') {
+        this.isStatsUnlocked = true;
+      } else {
+        this.isSyncUnlocked = true;
+      }
+      this.pendingProtectedView = null;
       if (error) error.classList.add('hidden');
       this.closeModal('sync-password-modal');
-      this.showToast('✓ Acceso concedido a Nube y Sincronización', 'success');
-      this.navigate('sync');
+      const label = targetView === 'stats' ? 'Estadísticas' : 'Nube y Sincronización';
+      this.showToast(`✓ Acceso concedido a ${label}`, 'success');
+      this.navigate(targetView);
     } else {
       if (error) error.classList.remove('hidden');
       this.showToast('❌ Contraseña incorrecta. Acceso restringido.', 'error');
@@ -1120,6 +1224,7 @@ const App = {
   cancelSyncPassword() {
     const input = document.getElementById('input-sync-password');
     const error = document.getElementById('sync-password-error');
+    this.pendingProtectedView = null;
     if (input) input.value = '';
     if (error) error.classList.add('hidden');
     this.closeModal('sync-password-modal');
@@ -1129,6 +1234,12 @@ const App = {
     this.isSyncUnlocked = false;
     this.navigate('dashboard');
     this.showToast('🔒 Área de Nube y Sincronización bloqueada', 'info');
+  },
+
+  lockStatsArea() {
+    this.isStatsUnlocked = false;
+    this.navigate('dashboard');
+    this.showToast('🔒 Área de Estadísticas bloqueada', 'info');
   },
 
   closeModal(modalId) {

@@ -280,6 +280,13 @@ body {
           <svg class="w-5 h-5 text-slate-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
           <span class="pointer-events-none">Generador / Editor</span>
         </a>
+        <a class="nav-link flex items-center justify-between" data-view="stats" onclick="App.navigate('stats')">
+          <div class="flex items-center gap-2 pointer-events-none">
+            <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            <span>Estadísticas</span>
+          </div>
+          <span class="text-[10px] bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-md font-bold shrink-0">🔒</span>
+        </a>
         <a class="nav-link flex items-center justify-between" data-view="sync" onclick="App.navigate('sync')">
           <div class="flex items-center gap-2 pointer-events-none">
             <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
@@ -333,8 +340,8 @@ body {
       <!-- Upcoming Event Alert Banner -->
       <div id="dashboard-upcoming-banner"></div>
 
-      <!-- Stats Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- Stats Grid (Operativo) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
           <div class="flex justify-between items-center text-slate-400">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Contratos</span>
@@ -354,39 +361,6 @@ body {
           <div class="mt-3">
             <span id="stat-eventos-mes" class="text-2xl font-black text-red-600">0</span>
             <span class="text-[11px] text-slate-400 block mt-0.5">Taquizas programadas</span>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
-          <div class="flex justify-between items-center text-slate-400">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total en Ventas</span>
-            <span class="p-1.5 bg-blue-50 text-blue-600 rounded-lg">💼</span>
-          </div>
-          <div class="mt-3">
-            <span id="stat-ingresos-totales" class="text-2xl font-black text-slate-900">$0</span>
-            <span class="text-[11px] text-slate-400 block mt-0.5">Suma total de servicios</span>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
-          <div class="flex justify-between items-center text-slate-400">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Anticipos Cobrados</span>
-            <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">💵</span>
-          </div>
-          <div class="mt-3">
-            <span id="stat-anticipos-cobrados" class="text-2xl font-black text-emerald-600">$0</span>
-            <span class="text-[11px] text-slate-400 block mt-0.5">Recaudado efectivamente</span>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
-          <div class="flex justify-between items-center text-slate-400">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Saldo por Cobrar</span>
-            <span class="p-1.5 bg-amber-50 text-amber-600 rounded-lg">⏳</span>
-          </div>
-          <div class="mt-3">
-            <span id="stat-saldo-por-cobrar" class="text-2xl font-black text-amber-600">$0</span>
-            <span class="text-[11px] text-slate-400 block mt-0.5">Pendiente de liquidación</span>
           </div>
         </div>
       </div>
@@ -890,6 +864,84 @@ body {
       </div>
     </section>
 
+    <!-- ========================================
+         VIEW: ESTADÍSTICAS FINANCIERAS (PROTEGIDA)
+    ======================================== -->
+    <section id="view-stats" class="p-4 md:p-8 space-y-6 hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+            <span>Estadísticas Financieras</span>
+            <span class="text-xs bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full font-bold">🔓 Desbloqueado</span>
+          </h2>
+          <p class="text-xs text-slate-500">Resumen privado de ventas, anticipos cobrados y saldos pendientes (contratos activos).</p>
+        </div>
+        <button type="button" onclick="App.lockStatsArea()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer self-start sm:self-auto transition-colors" title="Bloquear esta sección">
+          <span>🔒 Bloquear Sección</span>
+        </button>
+      </div>
+
+      <!-- Main Financial KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="flex justify-between items-center text-slate-400">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total en Ventas</span>
+            <span class="p-2 bg-blue-50 text-blue-600 rounded-xl text-base">💼</span>
+          </div>
+          <div class="mt-4">
+            <span id="stat-ingresos-totales" class="text-3xl font-black text-slate-900">$0</span>
+            <span class="text-xs text-slate-400 block mt-1">Suma total de servicios activos</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="flex justify-between items-center text-slate-400">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Anticipos Cobrados</span>
+            <span class="p-2 bg-emerald-50 text-emerald-600 rounded-xl text-base">💵</span>
+          </div>
+          <div class="mt-4">
+            <span id="stat-anticipos-cobrados" class="text-3xl font-black text-emerald-600">$0</span>
+            <span class="text-xs text-slate-400 block mt-1">Recaudado efectivamente</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="flex justify-between items-center text-slate-400">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Saldo por Cobrar</span>
+            <span class="p-2 bg-amber-50 text-amber-600 rounded-xl text-base">⏳</span>
+          </div>
+          <div class="mt-4">
+            <span id="stat-saldo-por-cobrar" class="text-3xl font-black text-amber-600">$0</span>
+            <span class="text-xs text-slate-400 block mt-1">Pendiente de liquidación</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collection Progress Bar -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-700 uppercase tracking-wider">Porcentaje de Cobranza</span>
+          <span id="stat-cobranza-pct" class="font-black text-emerald-700 text-sm">0%</span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+          <div id="stat-cobranza-bar" class="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Detailed Breakdown Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+          <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">📊 Resumen por Estado de Contrato</h3>
+          <div id="stats-status-breakdown" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+          <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">💳 Anticipos por Método de Pago</h3>
+          <div id="stats-payment-methods" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Global Footer -->
     <footer class="p-6 text-center text-xs text-slate-400 border-t border-slate-200 mt-8">
       <span>Takirin La Chimenea • Sistema de Contratos & Taquizas</span>
@@ -917,7 +969,7 @@ body {
       </div>
       <div>
         <h3 class="font-black text-slate-900 text-lg">Acceso Protegido</h3>
-        <p class="text-xs text-slate-500 mt-1">Ingresa la contraseña para acceder a la configuración de <strong>Nube y Sincronización</strong>.</p>
+        <p id="sync-password-desc" class="text-xs text-slate-500 mt-1">Ingresa la contraseña para acceder a esta sección protegida.</p>
       </div>
       <form onsubmit="event.preventDefault(); App.verifySyncPassword();" class="space-y-3 pt-1">
         <div>
@@ -2454,6 +2506,8 @@ const App = {
   isDirty: false,
   lastAutoSavedTime: null,
   isSyncUnlocked: false,
+  isStatsUnlocked: false,
+  pendingProtectedView: null,
 
   async init() {
     this.setupEventListeners();
@@ -2511,9 +2565,13 @@ const App = {
   },
 
   navigate(viewId) {
-    // Password protection for Firebase Cloud Sync
+    // Password protection for Cloud Sync & Statistics
     if (viewId === 'sync' && !this.isSyncUnlocked) {
-      this.promptSyncPassword();
+      this.promptProtectedPassword('sync');
+      return;
+    }
+    if (viewId === 'stats' && !this.isStatsUnlocked) {
+      this.promptProtectedPassword('stats');
       return;
     }
 
@@ -2540,7 +2598,7 @@ const App = {
     });
 
     // Refresh view specific contents
-    if (viewId === 'dashboard') {
+    if (viewId === 'dashboard' || viewId === 'stats') {
       this.renderStats();
     } else if (viewId === 'contracts') {
       this.renderContractsTable();
@@ -2573,14 +2631,44 @@ const App = {
       let anticiposCobrados = 0;
       let saldoPorCobrar = 0;
 
+      const statusCounts = { paid: 0, partial: 0, pending: 0, cancelled: 0 };
+      const paymentMethods = {
+        'Efectivo': 0,
+        'Transferencia': 0,
+        'Tarjeta de Débito': 0,
+        'Tarjeta de Crédito': 0
+      };
+
       contracts.forEach(c => {
         if (!c.payments) return;
-        const isCancelled = c.payments.status === 'cancelled';
+        const status = c.payments.status || 'pending';
+        const isCancelled = status === 'cancelled';
+
+        if (isCancelled) {
+          statusCounts.cancelled++;
+        } else if (status === 'paid') {
+          statusCounts.paid++;
+        } else if ((c.payments.totalAnticipos || 0) > 0) {
+          statusCounts.partial++;
+        } else {
+          statusCounts.pending++;
+        }
 
         if (!isCancelled) {
           ingresosTotales += (c.payments.total || 0);
           anticiposCobrados += (c.payments.totalAnticipos || 0);
           saldoPorCobrar += (c.payments.remainingBalance || 0);
+
+          if (Array.isArray(c.payments.anticipos)) {
+            c.payments.anticipos.forEach(ant => {
+              const amt = parseFloat(ant.amount) || 0;
+              if (amt > 0) {
+                const method = ant.type === 'Tarjeta' ? 'Tarjeta de Débito' : (ant.type || 'Efectivo');
+                if (paymentMethods[method] === undefined) paymentMethods[method] = 0;
+                paymentMethods[method] += amt;
+              }
+            });
+          }
         }
 
         if (c.event && c.event.date && !isCancelled) {
@@ -2606,6 +2694,53 @@ const App = {
       if (elIngresos) elIngresos.textContent = ContractModel.formatCurrency(ingresosTotales, false);
       if (elAnticipos) elAnticipos.textContent = ContractModel.formatCurrency(anticiposCobrados, false);
       if (elSaldo) elSaldo.textContent = ContractModel.formatCurrency(saldoPorCobrar, false);
+
+      // Collection percentage bar
+      const pct = ingresosTotales > 0 ? Math.min(100, Math.round((anticiposCobrados / ingresosTotales) * 100)) : 0;
+      const elPct = document.getElementById('stat-cobranza-pct');
+      const elBar = document.getElementById('stat-cobranza-bar');
+      if (elPct) elPct.textContent = `${pct}% cobrado`;
+      if (elBar) elBar.style.width = `${pct}%`;
+
+      // Status breakdown in Estadísticas view
+      const statusBreakdownEl = document.getElementById('stats-status-breakdown');
+      if (statusBreakdownEl) {
+        statusBreakdownEl.innerHTML = `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <span class="font-bold text-emerald-800">✓ Liquidados al 100%</span>
+            <span class="font-black text-emerald-900 text-sm">${statusCounts.paid}</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
+            <span class="font-bold text-amber-800">⏳ Con Anticipo / Saldo Pendiente</span>
+            <span class="font-black text-amber-900 text-sm">${statusCounts.partial}</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-red-50/70 border border-red-200">
+            <span class="font-bold text-red-800">⚠️ Sin Anticipo</span>
+            <span class="font-black text-red-900 text-sm">${statusCounts.pending}</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100 border border-slate-200">
+            <span class="font-bold text-slate-600">🚫 Cancelados</span>
+            <span class="font-black text-slate-700 text-sm">${statusCounts.cancelled}</span>
+          </div>
+        `;
+      }
+
+      // Payment methods breakdown in Estadísticas view
+      const paymentMethodsEl = document.getElementById('stats-payment-methods');
+      if (paymentMethodsEl) {
+        const icons = {
+          'Efectivo': '💵',
+          'Transferencia': '🏦',
+          'Tarjeta de Débito': '💳',
+          'Tarjeta de Crédito': '💳'
+        };
+        paymentMethodsEl.innerHTML = Object.entries(paymentMethods).map(([method, amount]) => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-slate-700">${icons[method] || '💰'} ${method}</span>
+            <span class="font-black text-slate-900 text-sm">${ContractModel.formatCurrency(amount, false)}</span>
+          </div>
+        `).join('');
+      }
 
       const recentTable = document.getElementById('dashboard-recent-table');
       if (recentTable) {
@@ -3519,9 +3654,23 @@ const App = {
   },
 
   promptSyncPassword() {
+    this.promptProtectedPassword('sync');
+  },
+
+  promptProtectedPassword(targetView = 'sync') {
+    this.pendingProtectedView = targetView;
     const modal = document.getElementById('sync-password-modal');
     const input = document.getElementById('input-sync-password');
     const error = document.getElementById('sync-password-error');
+    const desc = document.getElementById('sync-password-desc');
+
+    if (desc) {
+      if (targetView === 'stats') {
+        desc.innerHTML = 'Ingresa la contraseña para acceder a la sección de <strong>Estadísticas</strong>.';
+      } else {
+        desc.innerHTML = 'Ingresa la contraseña para acceder a la configuración de <strong>Nube y Sincronización</strong>.';
+      }
+    }
 
     if (error) error.classList.add('hidden');
     if (input) input.value = '';
@@ -3540,13 +3689,20 @@ const App = {
     const input = document.getElementById('input-sync-password');
     const error = document.getElementById('sync-password-error');
     const password = input ? input.value : '';
+    const targetView = this.pendingProtectedView || 'sync';
 
     if (password === 'Lira2710') {
-      this.isSyncUnlocked = true;
+      if (targetView === 'stats') {
+        this.isStatsUnlocked = true;
+      } else {
+        this.isSyncUnlocked = true;
+      }
+      this.pendingProtectedView = null;
       if (error) error.classList.add('hidden');
       this.closeModal('sync-password-modal');
-      this.showToast('✓ Acceso concedido a Nube y Sincronización', 'success');
-      this.navigate('sync');
+      const label = targetView === 'stats' ? 'Estadísticas' : 'Nube y Sincronización';
+      this.showToast(`✓ Acceso concedido a ${label}`, 'success');
+      this.navigate(targetView);
     } else {
       if (error) error.classList.remove('hidden');
       this.showToast('❌ Contraseña incorrecta. Acceso restringido.', 'error');
@@ -3560,6 +3716,7 @@ const App = {
   cancelSyncPassword() {
     const input = document.getElementById('input-sync-password');
     const error = document.getElementById('sync-password-error');
+    this.pendingProtectedView = null;
     if (input) input.value = '';
     if (error) error.classList.add('hidden');
     this.closeModal('sync-password-modal');
@@ -3569,6 +3726,12 @@ const App = {
     this.isSyncUnlocked = false;
     this.navigate('dashboard');
     this.showToast('🔒 Área de Nube y Sincronización bloqueada', 'info');
+  },
+
+  lockStatsArea() {
+    this.isStatsUnlocked = false;
+    this.navigate('dashboard');
+    this.showToast('🔒 Área de Estadísticas bloqueada', 'info');
   },
 
   closeModal(modalId) {
